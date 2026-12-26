@@ -35,7 +35,7 @@ The objectives are to reduce manual browsing, keep identifying evidence out of p
 
 ### Matching method
 
-**Foreground segmentation.** U²-NetP estimates a foreground mask on a 320 × 320 input. The app rejects masks with low confidence or extreme coverage. It applies a soft edge and trims thin extensions on either side of a compact central object when possible. It then centers the foreground on a neutral gray square with padding. Original photos remain unchanged. When the mask is rejected, the original image enters the feature extractor. Nearby objects can remain visible, and thin parts may be lost. Users can inspect their own cutouts before relying on a result.
+**Foreground segmentation.** U²-NetP estimates a foreground mask on a 160 × 160 input and scales the mask to 320 × 320. The app rejects masks with low confidence or extreme coverage. It applies a soft edge and trims thin extensions on either side of a compact central object when possible. It then centers the foreground on a neutral gray square with padding. Original photos remain unchanged. When the mask is rejected, the original image enters the feature extractor. Nearby objects can remain visible, and thin parts may be lost. Users can inspect their own cutouts before relying on a result.
 
 **Image features.** Each photo is encoded at 0, 90, 180 and 270 degrees. At each orientation MobileNetV2 encodes the full image and DINOv2 encodes the full frame and two centered crops. The three normalized DINOv2 class tokens are averaged and normalized. The algorithm concatenates the unit MobileNetV2 feature and twice the unit DINOv2 feature, then normalizes again. Their respective contributions to cosine similarity are 20% and 80%.
 
@@ -86,7 +86,7 @@ Similar mass-produced items can be confused. Exact location labels can miss syno
 
 ### Model credit
 
-The foreground model is [U²-NetP by Qin et al.](https://github.com/xuebinqin/U-2-Net) using the [rembg ONNX export](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). See MODEL-LICENSE.txt for Apache 2.0 terms.
+The foreground model is [U²-NetP by Qin et al.](https://github.com/xuebinqin/U-2-Net) using the [rembg ONNX export](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). For this deployment the ONNX input and output dimensions were changed to 160 × 160 to reduce peak memory use. See MODEL-LICENSE.txt for Apache 2.0 terms.
 
 The bundled dino.onnx is the quantized [Xenova ONNX export](https://huggingface.co/Xenova/dinov2-small/tree/c2bb04a51fab207c420665f1946016107bffc701/onnx) of [Meta DINOv2 Small](https://huggingface.co/facebook/dinov2-small), Apache 2.0. See MODEL-LICENSE.txt.
 

@@ -1,4 +1,4 @@
-import base64, sqlite3
+import base64, sqlite3, shutil
 from pathlib import Path
 from datetime import date,timedelta
 from board import isolate,active_db,lifespan
@@ -128,7 +128,7 @@ def insert(c,uid,d,data):
         try:
             pic,vec=photo(data)
         except (ValueError,OSError,SyntaxError,OverflowError):
-            raise HTTPException(400,'Choose a valid JPEG, PNG or WebP up to 16 megapixels.')
+            raise HTTPException(400,'Choose a valid JPEG, PNG or WebP up to 2 megapixels.')
     return c.execute("""INSERT INTO items(owner,kind,title,category,description,color,place,day,pic,vec)
         VALUES(?,?,?,?,?,?,?,?,?,?)""",(uid,kind,field(d,'title'),field(d,'category'),field(d,'description',600,0),
         field(d,'color',35,0),field(d,'place'),day,pic,vec)).lastrowid
@@ -251,7 +251,12 @@ def seed():
                 day=str(date.today()-timedelta(days=i))), (ROOT/'demo'/f'{i}-0.jpg').read_bytes())
     c.close()
 
-seed()
+# Docker builds the six illustrated samples once, outside the live service.
+starter = ROOT/'illustrations.db'
+if starter.exists():
+    shutil.copyfile(starter,active_db.get())
+else:
+    seed()
 
 if __name__=='__main__':
     uvicorn.run(app,host='127.0.0.1',port=7860)

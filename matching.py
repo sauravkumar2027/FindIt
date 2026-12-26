@@ -7,7 +7,12 @@ import onnxruntime as ort
 from PIL import Image, ImageOps
 
 opts = ort.SessionOptions()
-opts.intra_op_num_threads = 2
+opts.intra_op_num_threads = 1
+opts.inter_op_num_threads = 1
+# Return temporary tensors between the three models on a 512 MiB CPU host.
+opts.enable_cpu_mem_arena = False
+opts.enable_mem_pattern = False
+opts.add_session_config_entry("session.intra_op.allow_spinning","0")
 model = ort.InferenceSession(str(Path(__file__).with_name('features.onnx')), opts,
                              providers=['CPUExecutionProvider'])
 dino = ort.InferenceSession(str(Path(__file__).with_name('dino.onnx')), opts,
@@ -61,9 +66,10 @@ def foreground(jpeg):
     """Crop around the salient object and replace clutter with neutral gray."""
     with Image.open(io.BytesIO(jpeg)) as src:
         im = src.convert('RGB')
-    x = tensor(im.resize((320,320),Image.Resampling.LANCZOS))
+    x = tensor(im.resize((160,160),Image.Resampling.LANCZOS))
     prob = segmenter.run([segmenter.get_outputs()[0].name],
                          {segmenter.get_inputs()[0].name:x})[0][0,0]
+    prob = np.asarray(Image.fromarray(prob.astype(np.float32)).resize((320,320),Image.Resampling.BILINEAR))
     solid = prob >= .5
     if not .005 < solid.mean() < .97 or prob.max() < .7:
         return im,False
@@ -106,8 +112,8 @@ def visual_score(left,right):
 def photo(data):
     """Normalize orientation, discard metadata and return JPEG + unit embedding."""
     with Image.open(io.BytesIO(data), formats=['JPEG','PNG','WEBP']) as src:
-        if src.width * src.height > 16000000:
-            raise ValueError('Image exceeds 16 megapixels')
+        if src.width * src.height > 2000000:
+            raise ValueError('Resize before submitting')
         im = ImageOps.exif_transpose(src).convert('RGB')
     im.thumbnail((900,900))
     buf = io.BytesIO()
@@ -153,3 +159,4 @@ def rank(query, candidates, weights=WEIGHTS):
         results.append(dict(id=r['id'],score=round(score*100,1),
                             parts={k:round(v*100) for k,v in scores.items()}))
     return sorted(results,key=lambda r:-r['score'])
+
