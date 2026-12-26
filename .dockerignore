@@ -1,0 +1,11 @@
+*
+!app.py
+!matching.py
+!board.py
+!requirements.txt
+!*.onnx
+!static/
+!static/**
+!demo/
+!demo/**
+!MODEL-LICENSE.txt

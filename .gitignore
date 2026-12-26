@@ -1,0 +1,12 @@
+*.db*
+*.sqlite*
+*.log
+*.env*
+*QR*.png
+__pycache__/
+*.pyc
+.venv/
+uploads/
+credentials*
+*.pem
+.DS_Store

@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: findit-campus
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    dockerfilePath: ./Dockerfile
