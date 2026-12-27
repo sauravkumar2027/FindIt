@@ -1,10 +1,26 @@
 # FindIt · Campus lost and found
 
-Find a lost item by comparing photos, then review a claim from the finder's side. This Python project runs real image retrieval on the server with three bundled ONNX models. No API key is required.
+FindIt helps students match lost belongings with found reports using images, optional descriptions and a private claim. It runs three pretrained ONNX models on the CPU.
+
+[Try the public demo](https://findit-campus-h5pi.onrender.com) · [Multi-user guide](friends/README.md) · [Project report](friends/REPORT.md) · [Presentation and viva guide](PRESENTING.md)
+
+## Choose a version
+
+| Use | How to start | Data |
+|---|---|---|
+| Friends board | Start.bat option 1 on this laptop or option 2 on trusted Wi-Fi | Individual logins, shared invitation code and persistent SQLite storage under friends/data |
+| Classroom | Start.bat option 5, then open [the local demo](http://127.0.0.1:8784/) | Two fictional accounts and seven sample reports. Restart to reset. |
+| Public Render demo | [Open FindIt](https://findit-campus-h5pi.onrender.com) | Temporary browser sessions with fictional roles |
+
+[Download the repository ZIP](https://github.com/sauravkumar2027/FindIt/archive/refs/heads/main.zip), extract it and open **Presentation.html** locally. The interactive experiment works offline. Keep the demo and static folders beside the HTML file. To run the apps on Windows, install Python 3.11 x64 and open **Start.bat**. First setup needs internet access. Use option 3 for a database backup or 4 for a new signup code.
+
+On other platforms, install the dependencies below, then run `python friends/launch.py local` or `python friends/classroom.py`. For the persistent version use the [friends setup guide](friends/README.md). New folders start empty. Keep any existing data private and back it up before changing installations. The public Docker image excludes the friends server, classroom files and local data.
+
+## Public demo
 
 ![FindIt campus board with six illustrated example objects](Preview.png)
 
-## Try the demo
+### Walkthrough
 
 1. Choose **Try a bottle match** as Ravi. The app compares a second view of a bottle against Asha's found reports.
 2. Inspect **Preview cutouts** and switch between **Photos only** and **Photos + details**.
@@ -20,9 +36,9 @@ This public demonstration replaces real registration with two fictional roles. E
 - Photo-only mode ignores text, color and location. Hybrid mode adds TF-IDF similarity and color and location agreement.
 - Similarity ranks candidates. The finder still needs to check the claim.
 
-See [the project report](REPORT.md) for the formulas, model sources, evaluation limits and viva questions. The six illustrated pairs are a functional test. They cannot establish real-world recognition accuracy.
+See [the public demo report](REPORT.md) for the formulas, model sources, evaluation limits and viva questions. The six illustrated pairs are a functional test. They cannot establish real-world recognition accuracy.
 
-## Run locally
+## Run the public demo locally
 
 Use Python 3.11 and a virtual environment. From the repository root, install the dependencies and start one server process.
 

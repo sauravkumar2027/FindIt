@@ -10,3 +10,7 @@ uploads/
 credentials*
 *.pem
 .DS_Store
+
+data/
+signup-code.*
+backups/

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FindIt | Campus lost and found</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f2;color:#102e28;font:clamp(17px,1.55vw,25px)/1.45 "Segoe UI",sans-serif}header,main,footer{width:min(1240px,91%);margin:auto}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header,footer{font-size:.82em;padding:1.15em 0}header{border-bottom:1px solid #bccfc5}footer{border-top:1px solid #bccfc5}
+.brand{font-size:1.5em;letter-spacing:-.06em;font-weight:800}a{color:#006951}button,select{cursor:pointer;border:1px solid #98afa5;border-radius:8px;font:inherit;color:inherit;background:white;padding:.52em 1em}
+button:hover,button.on,#next{color:white;background:#125747}button:disabled{opacity:.4}
+section{min-height:calc(100svh - 9em);padding:1.5em 0;display:flex;flex-direction:column;justify-content:center}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0 0 .55em}h1,h2{font-size:clamp(38px,4.6vw,76px);line-height:1.05;letter-spacing:-.05em;text-wrap:balance}h1{font-size:clamp(60px,8vw,140px)}h3{font-size:1.2em}p{max-width:64ch}
+.k{color:#126452;text-transform:uppercase;font-weight:700;font-size:.72em;letter-spacing:.14em;margin-bottom:1em}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+img{display:block;width:100%;max-height:51vh;object-fit:contain;border-radius:12px}
+small{color:#455f57;font-size:.78em}figure{margin:0}figcaption{font-weight:600;margin-top:.4em}strong{color:#006951}
+table{width:100%;border-collapse:collapse;font-size:.94em}td,th{text-align:left;border-bottom:1px solid #c3d3ca;padding:.55em .35em}th{color:#126452}th:first-child{width:26%}
+.bar{font-size:.92em;gap:.6em;margin:.33em 0}.bar img{width:2.85em;height:2.85em;object-fit:cover}.bar div{flex:1}.bar i{display:block;background:#21846c;height:.34em;margin-top:.18em}.bar:first-child{font-weight:bold}.bar:first-child i{background:#80ab24}
+#query{max-height:32vh;margin:.6em auto}#tabs{display:flex;flex-wrap:wrap;gap:.35em;font-size:.75em}
+@media(max-width:760px){.split{grid-template-columns:1fr;gap:1em}.row{flex-wrap:wrap}header small{display:none}footer{position:sticky;bottom:0;background:#f7f8f2}section{min-height:auto}button,select{padding:.45em}img{max-height:32vh}footer{gap:.4em}}
+@media print{header,footer,#tabs,select{display:none}section,section[hidden]{display:flex!important;break-after:page;min-height:88vh}.split{grid-template-columns:1fr 1fr}body{font-size:15pt}@page{size:A4 landscape;margin:12mm}}
+</style>
+<header><b class="brand">FindIt</b><small>Semester 7 mini project · Saurav Kumar</small><a href="http://127.0.0.1:8784/" target="_blank" rel="noopener">Open classroom app ↗</a></header>
+<main>
+<section><div class="split"><div><div class="k">Campus lost and found</div><h1>FindIt</h1><p>How can a student find a missing bottle when the person who found it calls it a flask?</p><p><strong>Compare the photos, then verify the claim.</strong></p></div><img src="static/hero.png" alt="Campus lost and found illustration"></div></section>
+<section hidden><div class="k">The problem</div><h2>Two reports can describe the same object in different words</h2>
+<div class="split"><figure><img src="demo/1-1.jpg" alt="Second view of the bottle"><figcaption>Ravi lost a “water bottle”</figcaption></figure><figure><img src="demo/1-0.jpg" alt="Gallery view of the bottle"><figcaption>Asha found a “flask”</figcaption></figure></div><p>FindIt can compare the pictures even if both descriptions are blank.</p></section>
+<section hidden><div class="k">System architecture</div><h2>How a report reaches another student</h2><table>
+<tr><th>Browser</th><td>A member chooses Lost or Found and adds the location, date and up to three photos.</td></tr>
+<tr><th>FastAPI</th><td>The server checks the session and report fields, then prepares each image for matching.</td></tr>
+<tr><th>ONNX Runtime</th><td>Three pretrained models run on the laptop’s CPU. The app saves the image features for later comparisons.</td></tr>
+<tr><th>SQLite</th><td>The database stores accounts, sessions, reports, extra views and claims. A new search reads other members’ open reports of the opposite type.</td></tr>
+<tr><th>Results</th><td>The student sees up to five candidates and can send a private claim to the finder.</td></tr></table></section>
+<section hidden><div class="k">Computer vision</div><h2>What makes two photos look alike?</h2>
+<div class="split"><div><h3>Isolate the object</h3><p>U²-NetP estimates the foreground. If the mask looks unreliable, FindIt keeps the full image for matching.</p><h3>Extract visual features</h3><p>MobileNetV2 contributes 1,280 values and DINOv2 contributes 384 per orientation. The combined vector has 1,664 values.</p></div><div><h3>Compare orientations</h3><p>FindIt compares four rotations using cosine similarity. It keeps the strongest alignment across the available photo pairs.</p><h3>Handle a new viewpoint</h3><p>Rotation cannot reveal the back of a bottle. Adding a second photo gives the model another view to compare.</p></div></div></section>
+<section hidden><div class="k">Scoring</div><h2>Photos can stand alone or work with other clues</h2>
+<div class="split"><div><p>In <strong>Photos only</strong> mode, the image supplies the entire score.</p><p>In <strong>Photos + details</strong> mode, TF-IDF gives more weight to distinctive words. Color and place use exact matches after ignoring case.</p><p>When a clue is missing, FindIt rescales the remaining weights.</p></div><div><table><tr><th>Clue</th><th>Weight</th><th>Example</th></tr><tr><td>Photo</td><td>60%</td><td>0.90</td></tr><tr><td>Text</td><td>25%</td><td>0.80</td></tr><tr><td>Color</td><td>10%</td><td>1.00</td></tr><tr><td>Place</td><td>5%</td><td>1.00</td></tr></table><p><strong>Weighted score of 89%</strong></p><small>54 + 20 + 10 + 5 = 89 percentage points.</small></div></div></section>
+<section hidden><div class="k">Interactive experiment</div><h2>Which item ranks first?</h2><div id="tabs"></div><div class="split"><div><img id="query" alt=""><p id="result" aria-live="polite"></p><small>Recorded image-only results from six illustrated pairs. This comparison shows all six scores. The app displays the top five.</small></div><div id="ranking"></div></div></section>
+<section hidden><div class="k">Live demonstration</div><h2>The finder checks the evidence</h2><div class="split"><div><h3>Ravi finds a candidate</h3><p>Open the bottle match and inspect the background cutout. Ravi submits a detail that the public report leaves out.</p><p><strong>“There is a small star under the cap.”</strong></p></div><div><h3>Asha reviews the claim</h3><p>After checking the detail, Asha can approve the claim. The system reserves the report and shares contact emails with the approved pair.</p><p>The reporter marks the item recovered after the handover.</p></div></div><p><a href="http://127.0.0.1:8784/" target="_blank" rel="noopener">Try both roles in the classroom app ↗</a></p></section>
+<section hidden><div class="k">Evaluation</div><h2>All six illustrated queries ranked the correct item first</h2><div class="split"><div><h3>What the tests covered</h3><p>The gallery contained six different object types. Each query used another illustration of one object.</p><p>Two test accounts retained a shared report and an identical stored JPEG after restarting the server.</p></div><div><h3>What remains uncertain</h3><p>These drawings are easier to distinguish than two identical black bottles. A high score alone cannot establish ownership.</p><p>Next, test real belongings under different lighting, include look-alikes and measure how often the correct item ranks first or in the top three.</p></div></div></section>
+<section hidden><div class="k">Conclusion</div><h2>FindIt narrows the search. People verify the return.</h2><p>Students can find a possible match from a photo, exchange private evidence and keep a record of the handover.</p><p>For a campus rollout, the next steps are verified student identities, secure hosting and a field trial with real objects.</p><p><a href="https://github.com/sauravkumar2027/FindIt">Source code and project report ↗</a></p></section>
+</main>
+<footer><button id="prev">← Back</button><select aria-label="Choose topic" id="jump"></select><span id="count"></span><button id="next">Next →</button></footer>
+<script>
+const scores=[[[0, 94.1], [5, 66.2], [1, 65.5], [3, 60.8], [4, 54.2], [2, 50.9]], [[1, 97.6], [5, 68.9], [0, 64.0], [4, 61.1], [3, 53.0], [2, 47.9]], [[2, 95.2], [5, 52.7], [0, 48.8], [1, 47.0], [4, 43.0], [3, 40.8]], [[3, 96.4], [4, 72.9], [0, 59.7], [5, 58.9], [1, 52.9], [2, 45.2]], [[4, 97.7], [3, 70.3], [1, 59.7], [5, 59.3], [0, 51.3], [2, 44.7]], [[5, 95.5], [1, 71.2], [0, 65.8], [4, 62.5], [3, 61.1], [2, 56.0]]]
+const names=['Backpack','Bottle','Headphones','Notebook','Wallet','Watch']
+const el=id=>document.getElementById(id), pages=[...document.querySelectorAll('section')]
+function choose(i){
+ el('query').src='demo/'+i+'-1.jpg';el('query').alt='Query image of '+names[i]
+ el('ranking').innerHTML=scores[i].map(([k,v])=>'<div class="bar"><img alt="" src="demo/'+k+'-0.jpg"><div>'+names[k]+'<i style="width:'+v+'%"></i></div>'+v.toFixed(1)+'%</div>').join('')
+ el('result').textContent=names[scores[i][0][0]]+' ranks first with '+scores[i][0][1].toFixed(1)+'% similarity.'
+ Array.from(el('tabs').children).forEach((b,k)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',k===i)})
+}
+names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);el('tabs').append(b)})
+choose(1)
+let index=0
+pages.forEach((s,i)=>el('jump').add(new Option(s.querySelector('.k').textContent,i)))
+function go(i){index=Math.max(0,Math.min(pages.length-1,i));pages.forEach((s,k)=>s.hidden=k!==index);el('jump').value=index;el('prev').disabled=index===0;el('next').disabled=index===pages.length-1;el('count').textContent=(index+1)+' / '+pages.length;window.scrollTo(0,0)}
+el('prev').onclick=()=>go(index-1);el('next').onclick=()=>go(index+1);el('jump').onchange=e=>go(Number(e.target.value))
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))go(index+(e.key==='ArrowRight'?1:-1))}
+go(0)
+</script></html>

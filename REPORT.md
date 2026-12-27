@@ -1,9 +1,7 @@
 # FindIt
 ## A campus lost and found system using visual and text retrieval
 
-**Student** ____________________  **Roll number** ____________________
-
-**Department** ____________________  **Guide** ____________________
+**Public demonstration** · [Read the full multi-user report](friends/REPORT.md)
 
 ### Abstract
 
@@ -52,7 +50,7 @@ For example, an image similarity of 0.90, text similarity of 0.80 and matching c
 | Check | Observed result |
 |---|---|
 | Six gallery illustrations and six alternate views | Correct object ranked first in 6 of 6 image-only queries |
-| Bottle demonstration using matching text, location and color | Steel bottle ranked first with 97.9% similarity in the original MobileNetV2 version |
+| Illustrated bottle using photos alone | Steel bottle ranked first at 97.6% similarity |
 | Missing photo and color | Text-only unit test passed |
 | Duplicate and self-claims, unauthorized approval and closure | Rejected in automated tests |
 | Separate browser sessions | Contact hidden before approval and available to the approved pair afterward |
